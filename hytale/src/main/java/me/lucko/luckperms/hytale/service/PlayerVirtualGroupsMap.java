@@ -28,6 +28,8 @@ package me.lucko.luckperms.hytale.service;
 import com.google.common.collect.ImmutableSet;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -91,6 +93,16 @@ public class PlayerVirtualGroupsMap {
 
     public ImmutableSet<String> getPlayerGroups(UUID uuid) {
         return this.uuidToGroups.getOrDefault(uuid, DEFAULT_GROUPS);
+    }
+
+    public Set<UUID> getPlayersInGroup(String group) {
+        Set<UUID> players = new HashSet<>();
+        for (Map.Entry<UUID, ImmutableSet<String>> entry : this.uuidToGroups.entrySet()) {
+            if (entry.getValue().contains(group)) {
+                players.add(entry.getKey());
+            }
+        }
+        return players;
     }
 
 }

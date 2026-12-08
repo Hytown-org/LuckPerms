@@ -216,6 +216,28 @@ public class LuckPermsPermissionProvider implements PermissionProvider {
     }
 
     @Override
+    public @NonNull Set<UUID> getUsersInGroup(@NonNull String groupName) {
+        // Mirrors getGroupsForUser: virtual groups, plus the own inheritance nodes of loaded users.
+        // Users that are not loaded are only found through the Hytale provider, when delegating.
+        Set<UUID> users = new HashSet<>(this.playerVirtualGroupsMap.getPlayersInGroup(groupName));
+
+        for (User user : this.plugin.getUserManager().getAll().values()) {
+            for (InheritanceNode node : user.getOwnInheritanceNodes(user.getQueryOptions())) {
+                if (node.getGroupName().equalsIgnoreCase(groupName)) {
+                    users.add(user.getUniqueId());
+                    break;
+                }
+            }
+        }
+
+        if (this.delegateToHytaleProvider) {
+            users.addAll(this.hytaleProvider.getUsersInGroup(groupName));
+        }
+
+        return users;
+    }
+
+    @Override
     public @NonNull Set<UUID> addUserPermissions(@NonNull Collection<UUID> userUniqueIds, @NonNull Set<String> permissions) {
         return this.delegateToHytaleProvider
                 ? this.hytaleProvider.addUserPermissions(userUniqueIds, permissions)
